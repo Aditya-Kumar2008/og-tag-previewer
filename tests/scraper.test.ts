@@ -1,8 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-// We mock NextResponse to test pure logic without loading Next.js build-time modules in Vitest
 import * as cheerio from 'cheerio';
 
-// Refactoring the scrape logic into a separate, testable function
 export async function scrapeLogic(targetUrl: string, fetchFn: any) {
   if (!targetUrl) {
     return { status: 400, data: { error: 'URL parameter is required' } };
@@ -30,7 +28,7 @@ export async function scrapeLogic(targetUrl: string, fetchFn: any) {
       );
     };
 
-    const ogTags = {
+    const ogTags: any = {
       title: getMetaTag('og:title') || $('title').text() || 'No Title Found',
       description: getMetaTag('og:description') || getMetaTag('description') || 'No description available.',
       image: getMetaTag('og:image') || getMetaTag('twitter:image') || '',
@@ -49,7 +47,7 @@ describe('scrapeLogic', () => {
   it('returns 400 if url is missing', async () => {
     const res = await scrapeLogic('', global.fetch);
     expect(res.status).toBe(400);
-    expect(res.data.error).toBe('URL parameter is required');
+    expect((res.data as any).error).toBe('URL parameter is required');
   });
 
   it('scrapes OG tags successfully', async () => {
@@ -74,10 +72,10 @@ describe('scrapeLogic', () => {
     const res = await scrapeLogic('https://example.com', mockFetch);
     
     expect(res.status).toBe(200);
-    expect(res.data.title).toBe('OG Title');
-    expect(res.data.description).toBe('OG Description');
-    expect(res.data.image).toBe('https://example.com/image.png');
-    expect(res.data.twitterCard).toBe('summary_large_image');
+    expect((res.data as any).title).toBe('OG Title');
+    expect((res.data as any).description).toBe('OG Description');
+    expect((res.data as any).image).toBe('https://example.com/image.png');
+    expect((res.data as any).twitterCard).toBe('summary_large_image');
   });
 
   it('falls back to standard tags if OG is missing', async () => {
@@ -98,8 +96,8 @@ describe('scrapeLogic', () => {
     const res = await scrapeLogic('https://example.com', mockFetch);
     
     expect(res.status).toBe(200);
-    expect(res.data.title).toBe('Standard Title');
-    expect(res.data.description).toBe('Standard Description');
+    expect((res.data as any).title).toBe('Standard Title');
+    expect((res.data as any).description).toBe('Standard Description');
   });
 
   it('handles fetch errors', async () => {
@@ -112,6 +110,6 @@ describe('scrapeLogic', () => {
     const res = await scrapeLogic('https://example.com/404', mockFetch);
     
     expect(res.status).toBe(404);
-    expect(res.data.error).toContain('Failed to fetch URL: Not Found');
+    expect((res.data as any).error).toContain('Failed to fetch URL: Not Found');
   });
 });
